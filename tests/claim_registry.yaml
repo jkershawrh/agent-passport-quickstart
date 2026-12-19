@@ -32,6 +32,13 @@ claims:
     state: verified
 
   - claim: >
+      The full lifecycle (scoped mint, in/out-of-scope verify, minted-TTL
+      expiry, mid-life revocation beating expiry, journaled reasons,
+      zero-token journal) holds live over HTTP on a deployed cluster.
+    evidence: docs/evidence/2026-12-19-live-lifecycle.md
+    state: verified
+
+  - claim: >
       Passports resist minting by an attacker who does not hold the
       signing key.
     evidence: null

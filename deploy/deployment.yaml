@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-passport
+  labels:
+    app: agent-passport
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-passport
+  template:
+    metadata:
+      labels:
+        app: agent-passport
+    spec:
+      containers:
+        - name: passport
+          # pin by digest for any real deployment (see docs/evidence/ for the digests used in live validation)
+          image: agent-passport:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          env:
+            - name: PASSPORT_LISTEN
+              value: "0.0.0.0:8080"
+            - name: PASSPORT_CONFIG
+              value: /app/policy.yaml
+          envFrom:
+            - secretRef: {name: agent-passport-signing}

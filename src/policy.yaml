@@ -1,0 +1,14 @@
+# Policy defaults: scope catalog hints and TTL guidance. The TTL is minted
+# per passport; this file documents the recommended blast radii.
+
+recommended_ttl:
+  telemetry: 300        # read-only: five minutes is generous
+  inference: 3600       # model calls: an hour
+  mutation: 600         # anything that changes state: ten minutes, max
+
+scope_catalog:
+  - telemetry:read
+  - telemetry:write
+  - models:invoke
+  - models:mutate
+  - evidence:submit

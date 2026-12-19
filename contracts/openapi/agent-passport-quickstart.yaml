@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Agent Passport
+  version: 1.0.0
+  description: >
+    Scoped, time-bound, revocable credentials for agents. A passport names
+    its scopes (leaking a read-only passport leaks nothing worth having),
+    carries a short expiry (the TTL is the blast radius), and can be
+    revoked mid-life (revocation beats expiry — a revoked passport fails
+    verification while its signature is still perfectly valid).
+paths:
+  /api/v1/passports:
+    post:
+      summary: Mint a passport (token shown once)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_id, scopes, ttl_seconds]
+              properties:
+                agent_id: {type: string}
+                scopes:
+                  type: array
+                  items: {type: string}
+                  description: What this passport may touch. Least privilege is the point.
+                ttl_seconds:
+                  type: integer
+                  description: >
+                    The blast radius. Mint short; a credential that lives an
+                    hour cannot be replayed next week.
+      responses:
+        "201":
+          description: The token and its payload. The token is never journaled.
+        "400":
+          description: Missing fields, empty scopes, or no signing key.
+  /api/v1/verify:
+    post:
+      summary: Verify a passport (signature, expiry, revocation, scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: {type: string}
+                required_scope: {type: string}
+      responses:
+        "200":
+          description: Valid for the required scope; reason is "ok".
+        "401":
+          description: >
+            Invalid, with the reason stated for audit: malformed, unknown,
+            bad signature, expired, revoked, or scope.
+  /api/v1/revoke:
+    post:
+      summary: Revoke a passport before its expiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [passport_id]
+              properties:
+                passport_id: {type: string}
+      responses:
+        "200":
+          description: Revoked (or already revoked — a known id is a 200).
+        "404":
+          description: Unknown passport id.
+  /api/v1/journal:
+    get:
+      summary: Mint/verify/revoke journal (never contains tokens)
+      responses:
+        "200":
+          description: The audit trail.
+  /healthz:
+    get:
+      summary: Liveness and counts
+      responses:
+        "200":
+          description: OK

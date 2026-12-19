@@ -1,0 +1,43 @@
+# Claim registry — public claims this repo may make, and their evidence.
+
+claims:
+  - claim: >
+      A passport verifies only against its named scopes; a minted scope
+      cannot be escalated by tampering (forged payload fails the HMAC).
+    evidence: tests/unit/test_passport.py
+    state: verified
+
+  - claim: >
+      The TTL is the blast radius: expiry is checked at verify time, every
+      time, and the TTL is minted, not negotiated at verification.
+    evidence: tests/unit/test_passport.py
+    state: verified
+
+  - claim: >
+      Revocation beats expiry: a revoked passport fails verification
+      mid-life, and the failure is journaled with its reason.
+    evidence: tests/unit/test_passport.py
+    state: verified
+
+  - claim: >
+      The journal carries every mint, verify, and revocation — and never
+      contains a token.
+    evidence: tests/unit/test_passport.py
+    state: verified
+
+  - claim: >
+      The full lifecycle works over HTTP, including forge and
+      wrong-scope refusals.
+    evidence: tests/integration/test_lifecycle.py
+    state: verified
+
+  - claim: >
+      Passports resist minting by an attacker who does not hold the
+      signing key.
+    evidence: null
+    state: unverified
+    note: >
+      False, and stated: HMAC is symmetric — anyone holding the key can
+      mint. This is the component's central limit, in the README, not
+      hidden. Real asymmetric identity is the agent-passport project /
+      PKI territory.

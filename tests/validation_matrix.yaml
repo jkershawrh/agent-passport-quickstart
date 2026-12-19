@@ -1,0 +1,37 @@
+stages:
+  - stage: stage_0_contracts
+    description: The OpenAPI contract is loadable and declares the 401 reason taxonomy
+    evidence:
+      - tests/contracts/test_openapi_compliance.py
+    state: green
+
+  - stage: stage_2_unit
+    description: >
+      The four checks: scope normalization and enforcement, minted TTL
+      expiry, revocation beating expiry, tamper detection via HMAC, and the
+      journal's no-token guarantee.
+    evidence:
+      - tests/unit/test_passport.py
+    state: green
+
+  - stage: stage_3_integration
+    description: >
+      The lifecycle over HTTP: mint, verify in and out of scope, revoke
+      mid-life, idempotent revocation, and the journal carrying no token.
+    evidence:
+      - tests/integration/test_lifecycle.py
+    state: green
+
+  - stage: stage_5_publication
+    description: README documents the env contract, states limits, and carries no credentials
+    evidence:
+      - tests/publication/test_readme.py
+    state: green
+
+  - stage: stage_4_benchmarks
+    description: >
+      Empty until a baseline exists: mint and verify latency under load is
+      the metric that matters before any production claim.
+    evidence:
+      - tests/benchmark_rubric.yaml
+    state: red

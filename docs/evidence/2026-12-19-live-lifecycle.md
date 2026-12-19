@@ -25,11 +25,19 @@ taxonomy on every 401, and the journal's no-credential guarantee.
 
 ## What this does not establish
 
-- Signature-tampering live: the forged-payload attack is unit-pinned
-  (`test_tampered_payload_fails_the_signature`) and uses the same verify
-  path exercised live here, but was not replayed over HTTP in this run.
 - The symmetric-key limit stands, stated as ever: signing-key holders can
   mint. The live deployment keeps the key in a Secret generated at apply
   time — rotation of that Secret is the operational procedure, not
   implemented here.
 - Multi-replica revocation propagation: process-local, as designed.
+
+## Addendum, same day: the forged-payload attack, live
+
+The unit-pinned tamper test was replayed over HTTP against the live
+deployment: a passport was minted with `telemetry:read`, its embedded body
+decoded, its scopes widened to `models:mutate`, re-encoded with the
+original signature, and verified. Result: `401 bad signature` — the HMAC
+rejects the tampered payload — while the original token still verifies
+`200 ok` for its real scope. The signature check holds live, not just on
+the bench.
+

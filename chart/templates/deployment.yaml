@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "passport.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "passport.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "passport.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "passport.fullname" . }}
+    spec:
+      containers:
+        - name: passport
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+          env:
+            - name: PASSPORT_LISTEN
+              value: "0.0.0.0:8080"
+            - name: PASSPORT_CONFIG
+              value: /etc/passport/policy.yaml
+            {{- if .Values.signingKey.existingSecret }}
+            - name: PASSPORT_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.signingKey.existingSecret }}
+                  key: {{ .Values.signingKey.key }}
+            {{- end }}
+          volumeMounts:
+            - name: policy
+              mountPath: /etc/passport/policy.yaml
+              subPath: policy.yaml
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+      volumes:
+        - name: policy
+          configMap:
+            name: {{ include "passport.fullname" . }}-policy
+            items:
+              - key: policy.yaml
+                path: policy.yaml

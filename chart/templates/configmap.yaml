@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "passport.fullname" . }}-policy
+data:
+  policy.yaml: |-
+{{ .Values.policy.config | nindent 4 }}

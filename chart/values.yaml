@@ -1,0 +1,40 @@
+replicaCount: 1
+
+image:
+  repository: agent-passport
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+policy:
+  config: |
+    recommended_ttl:
+      telemetry: 300
+      inference: 3600
+      mutation: 600
+    scope_catalog:
+      - telemetry:read
+      - telemetry:write
+      - models:invoke
+      - models:mutate
+      - evidence:submit
+
+signingKey:
+  existingSecret: ""
+  key: PASSPORT_SIGNING_KEY
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 1000m
+    memory: 256Mi
+
+route:
+  enabled: true
+  tls:
+    termination: edge

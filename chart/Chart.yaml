@@ -1,0 +1,9 @@
+apiVersion: v2
+name: agent-passport
+description: Scoped, short-lived, revocable credentials that expire before they leak — HMAC passport service on Red Hat OpenShift
+type: application
+version: 0.2.0
+appVersion: "0.2.0"
+maintainers:
+  - name: praxis-lab factory
+keywords: [agent-passport, credentials, hmac, openshift, quickstart]

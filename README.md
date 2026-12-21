@@ -1,4 +1,5 @@
 # Credentials That Expire Before They Leak
+> ✅ Published on [docs.redhat.com/learn/ai-quickstarts](https://www.docs.redhat.com/learn/ai-quickstarts) — part of the **Red Hat AI Quickstart** catalog. Source: `rhpds/showroom` via `ai-quickstart-pub`.
 
 Issue scoped, short-lived HMAC passports on Red Hat OpenShift so leaked credentials expire before they leak — with revocation and auditable journals.
 
